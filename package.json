@@ -1,0 +1,53 @@
+{
+  "name": "facturae",
+  "version": "0.1.0",
+  "description": "Générateur de factures hors ligne pour auto-entrepreneur (Maroc)",
+  "author": "FactureAE",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "ma.facturae.app",
+    "productName": "FactureAE",
+    "files": [
+      "main.js",
+      "preload.js",
+      "store.js",
+      "src/**/*",
+      "node_modules/sql.js/dist/sql-wasm.wasm",
+      "node_modules/sql.js/dist/sql-wasm.js"
+    ],
+    "asarUnpack": [
+      "node_modules/sql.js/dist/sql-wasm.wasm"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "FactureAE"
+    }
+  },
+  "dependencies": {
+    "sql.js": "^1.14.1"
+  }
+}

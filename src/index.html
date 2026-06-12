@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; font-src 'self' data:; style-src 'self' 'unsafe-inline';">
+  <title>FactureAE</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="invoice.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">FactureAE</div>
+    <nav class="tabs">
+      <button class="tab active" data-view="facture" data-i18n="tab_facture">Facture</button>
+      <button class="tab" data-view="profil" data-i18n="tab_profil">Mon profil</button>
+      <button class="tab" data-view="clients" data-i18n="tab_clients">Clients</button>
+      <button class="tab" data-view="historique" data-i18n="tab_history">Historique</button>
+      <button class="tab" data-view="dashboard" data-i18n="tab_dashboard">Tableau de bord</button>
+    </nav>
+    <div class="actions">
+      <button id="btn-theme" class="iconbtn" data-i18n-title="title_theme" title="Mode clair / sombre" aria-label="Theme"></button>
+      <button id="btn-lang" class="iconbtn" title="Français / English">EN</button>
+      <button id="btn-new" class="btn" data-i18n="btn_new">Nouvelle</button>
+      <button id="btn-save" class="btn btn-primary" data-i18n="btn_save">Enregistrer</button>
+      <button id="btn-pdf" class="btn btn-accent" data-i18n="btn_pdf">Exporter PDF</button>
+    </div>
+  </header>
+
+  <!-- ===== FACTURE ===== -->
+  <main id="view-facture" class="view active">
+    <section class="editor">
+
+      <div class="card">
+        <h3 data-i18n="hd_templates">Modèles</h3>
+        <div class="field">
+          <select id="tpl-select"><option value="" data-i18n="opt_chooseTemplate">— Choisir un modèle —</option></select>
+        </div>
+        <div class="tpl-row">
+          <input type="text" id="tpl-name" data-i18n-ph="ph_templateName" placeholder="Nom du modèle">
+          <button class="btn sm" id="tpl-save" data-i18n="b_saveTemplate">Enregistrer comme modèle</button>
+          <button class="btn sm ghost" id="tpl-del" data-i18n="b_deleteTemplate">Supprimer le modèle</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="hd_header">En-tête</h3>
+        <div class="field">
+          <label data-i18n="l_logo">Logo</label>
+          <div class="img-row">
+            <div id="logo-thumb" class="img-thumb empty">Aucun logo</div>
+            <div class="img-btns">
+              <button class="btn sm" id="logo-pick" data-i18n="b_choose">Choisir…</button>
+              <button class="btn sm ghost" id="logo-clear" data-i18n="b_remove">Retirer</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="l_logoSize">Taille du logo</label>
+          <select id="f-logo-size">
+            <option value="small" data-i18n="opt_logoSmall">Petit</option>
+            <option value="medium" data-i18n="opt_logoMedium">Moyen</option>
+            <option value="large" data-i18n="opt_logoLarge">Grand</option>
+          </select>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label data-i18n="l_date">Date</label>
+            <input type="date" id="f-date">
+          </div>
+          <div class="field">
+            <label data-i18n="l_number">Numéro de facture</label>
+            <input type="text" id="f-number">
+            <label class="chk"><input type="checkbox" id="f-number-manual"> <span data-i18n="chk_manual">Saisie manuelle (sinon auto)</span></label>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field">
+            <label data-i18n="l_dueDate">Date d'échéance (optionnel)</label>
+            <input type="date" id="f-duedate">
+          </div>
+          <div class="field">
+            <label data-i18n="l_paymentTerms">Conditions de paiement (optionnel)</label>
+            <input type="text" id="f-terms" data-i18n-ph="ph_paymentTerms" placeholder="ex : Paiement à 30 jours">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="hd_client">Client</h3>
+        <div class="field">
+          <label data-i18n="l_savedClient">Client enregistré</label>
+          <select id="client-select"><option value="" data-i18n="opt_newClient">— Nouveau client —</option></select>
+        </div>
+        <div class="grid2">
+          <div class="field"><label data-i18n="l_name">Nom</label><input type="text" id="c-name"></div>
+          <div class="field"><label data-i18n="l_iceOpt">ICE (optionnel)</label><input type="text" id="c-ice"></div>
+        </div>
+        <div class="field"><label data-i18n="l_address">Adresse</label><input type="text" id="c-adresse"></div>
+        <div class="grid2">
+          <div class="field"><label data-i18n="l_extraLabel">Autre identifiant — libellé</label><input type="text" id="c-extra-label" data-i18n-ph="ph_extraLabel" placeholder="ex : Business Number"></div>
+          <div class="field"><label data-i18n="l_extraValue">Autre identifiant — valeur</label><input type="text" id="c-extra-value"></div>
+        </div>
+        <button class="btn sm" id="client-save" data-i18n="b_saveClient">Enregistrer ce client</button>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="hd_items">Lignes de facturation</h3>
+        <div id="items"></div>
+        <button class="btn sm" id="item-add" data-i18n="b_addItem">+ Ajouter une ligne</button>
+        <p class="hint" data-i18n-html="hint_items">Astuce : dans la désignation, entourez un texte de <code>**</code> pour le mettre en gras, et utilisez des retours à la ligne pour les détails.</p>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="hd_amount">Montant &amp; mentions</h3>
+        <div class="grid2">
+          <div class="field">
+            <label data-i18n="l_currency">Devise</label>
+            <select id="m-currency">
+              <option value="MAD">MAD — Dirham marocain</option>
+              <option value="CAD">CAD — Dollar canadien</option>
+              <option value="USD">USD — Dollar américain</option>
+              <option value="EUR">EUR — Euro</option>
+              <option value="custom" data-i18n="opt_cur_custom">Autre / personnalisé</option>
+            </select>
+          </div>
+          <div class="field"><label data-i18n="l_netLabel">Libellé du total</label><input type="text" id="m-net-label"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label data-i18n="l_currencyLabel">Libellé devise (en lettres)</label><input type="text" id="m-currency-label"></div>
+          <div class="field"><label data-i18n="l_centsLabel">Libellé centimes (en lettres)</label><input type="text" id="m-cents-label"></div>
+        </div>
+        <div class="field"><label data-i18n="l_legal">Mention du montant (ligne du total)</label><input type="text" id="m-legal"></div>
+        <div class="field"><label data-i18n="l_arrete">Préfixe « Arrêté la présente facture… »</label><input type="text" id="m-arrete"></div>
+        <div class="field">
+          <label data-i18n="l_words">Montant en lettres</label>
+          <textarea id="m-words" rows="2"></textarea>
+          <label class="chk"><input type="checkbox" id="m-words-auto" checked> <span data-i18n="chk_wordsAuto">Générer automatiquement à partir du total</span></label>
+          <button class="btn sm ghost" id="m-words-regen" data-i18n="b_regen">Régénérer</button>
+        </div>
+        <div class="field"><label data-i18n="l_footnote">Note de bas de page (renvoi ¹)</label><input type="text" id="m-footnote"></div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="hd_signature">Signature</h3>
+        <div class="img-row">
+          <div id="sig-thumb" class="img-thumb empty">Aucune signature</div>
+          <div class="img-btns">
+            <button class="btn sm" id="sig-pick" data-i18n="b_choose">Choisir…</button>
+            <button class="btn sm ghost" id="sig-clear" data-i18n="b_remove">Retirer</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="hd_footer">Pied de page (auto-entrepreneur)</h3>
+        <div class="grid2">
+          <div class="field"><label data-i18n="l_ae">Auto-entrepreneur (N° registre national)</label><input type="text" id="p-ae"></div>
+          <div class="field"><label data-i18n="l_cnie">CNIE</label><input type="text" id="p-cnie"></div>
+        </div>
+        <div class="field"><label data-i18n="l_address">Adresse</label><input type="text" id="p-adresse"></div>
+        <div class="field"><label data-i18n="l_iceOpt">ICE (optionnel)</label><input type="text" id="p-ice"></div>
+        <div class="grid2">
+          <div class="field"><label data-i18n="l_if">IF</label><input type="text" id="p-if"></div>
+          <div class="field"><label data-i18n="l_taxe">Taxe professionnelle N°</label><input type="text" id="p-taxe"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label data-i18n="l_tel">TEL</label><input type="text" id="p-tel"></div>
+          <div class="field"><label data-i18n="l_mail">Mail</label><input type="text" id="p-mail"></div>
+        </div>
+        <button class="btn sm" id="footer-save-profile" data-i18n="b_saveProfileDefault">Enregistrer comme profil par défaut</button>
+      </div>
+
+    </section>
+
+    <section class="preview">
+      <div class="preview-toolbar">
+        <span id="preview-status"></span>
+        <span class="spacer"></span>
+        <span class="seg-label" data-i18n="style_label">Style</span>
+        <div class="seg" id="style-seg">
+          <button data-style="modern" class="active" data-i18n="style_modern">Moderne</button>
+          <button data-style="classic" data-i18n="style_classic">Classique</button>
+        </div>
+      </div>
+      <div class="preview-scroll">
+        <div class="preview-surface" id="preview-surface"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== MON PROFIL ===== -->
+  <main id="view-profil" class="view">
+    <section class="single">
+      <div class="card">
+        <h3 data-i18n="hd_profile">Mon profil par défaut</h3>
+        <p class="hint" data-i18n="hint_profile">Ces informations pré-remplissent chaque nouvelle facture.</p>
+        <div class="field">
+          <label data-i18n="l_logoDefault">Logo par défaut</label>
+          <div class="img-row">
+            <div id="pr-logo-thumb" class="img-thumb empty">Aucun logo</div>
+            <div class="img-btns">
+              <button class="btn sm" id="pr-logo-pick" data-i18n="b_choose">Choisir…</button>
+              <button class="btn sm ghost" id="pr-logo-clear" data-i18n="b_remove">Retirer</button>
+            </div>
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="l_sigDefault">Signature par défaut</label>
+          <div class="img-row">
+            <div id="pr-sig-thumb" class="img-thumb empty">Aucune signature</div>
+            <div class="img-btns">
+              <button class="btn sm" id="pr-sig-pick" data-i18n="b_choose">Choisir…</button>
+              <button class="btn sm ghost" id="pr-sig-clear" data-i18n="b_remove">Retirer</button>
+            </div>
+          </div>
+        </div>
+        <div class="field"><label data-i18n="l_displayName">Nom affiché</label><input type="text" id="pr-name"></div>
+        <div class="grid2">
+          <div class="field"><label data-i18n="l_regNo">N° registre national</label><input type="text" id="pr-ae"></div>
+          <div class="field"><label data-i18n="l_cnie">CNIE</label><input type="text" id="pr-cnie"></div>
+        </div>
+        <div class="field"><label data-i18n="l_address">Adresse</label><input type="text" id="pr-adresse"></div>
+        <div class="grid2">
+          <div class="field"><label data-i18n="l_iceOpt">ICE</label><input type="text" id="pr-ice"></div>
+          <div class="field"><label data-i18n="l_if">IF</label><input type="text" id="pr-if"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label data-i18n="l_taxe">Taxe professionnelle N°</label><input type="text" id="pr-taxe"></div>
+          <div class="field"><label data-i18n="l_tel">TEL</label><input type="text" id="pr-tel"></div>
+        </div>
+        <div class="field"><label data-i18n="l_mail">Mail</label><input type="text" id="pr-mail"></div>
+        <div class="grid2">
+          <div class="field"><label data-i18n="l_curDefault">Devise par défaut</label><input type="text" id="pr-currency"></div>
+          <div class="field"><label data-i18n="l_currencyLabel">Libellé devise (en lettres)</label><input type="text" id="pr-currency-label"></div>
+        </div>
+        <div class="field"><label data-i18n="l_legalDefault">Mention du montant par défaut</label><input type="text" id="pr-legal"></div>
+        <div class="field"><label data-i18n="l_footnoteDefault">Note de bas de page par défaut</label><input type="text" id="pr-footnote"></div>
+        <button class="btn btn-primary" id="pr-save" data-i18n="b_saveProfile">Enregistrer le profil</button>
+        <span class="save-note" id="pr-note"></span>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="hd_data">Données &amp; sauvegarde</h3>
+        <p class="hint" data-i18n="hint_data">Vos données sont stockées localement. Des sauvegardes automatiques sont créées avant chaque enregistrement. Vous pouvez aussi exporter une copie quand vous le souhaitez.</p>
+        <button class="btn" id="data-export" data-i18n="b_exportData">Sauvegarder mes données…</button>
+        <span class="save-note" id="data-note"></span>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== CLIENTS ===== -->
+  <main id="view-clients" class="view">
+    <section class="single">
+      <div class="card">
+        <h3 data-i18n="hd_clients">Clients enregistrés</h3>
+        <div id="clients-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== HISTORIQUE ===== -->
+  <main id="view-historique" class="view">
+    <section class="single">
+      <div class="card">
+        <h3 data-i18n="hd_history">Historique des factures</h3>
+        <div class="history-toolbar">
+          <span id="history-summary" class="history-summary"></span>
+          <button class="btn sm" id="csv-export" data-i18n="btn_csv">Exporter CSV (comptable)</button>
+        </div>
+        <div id="history-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== TABLEAU DE BORD ===== -->
+  <main id="view-dashboard" class="view">
+    <section class="single dash">
+      <div class="dash-filters">
+        <div class="field">
+          <label data-i18n="dash_year">Année</label>
+          <select id="dash-year"></select>
+        </div>
+        <div class="field">
+          <label data-i18n="dash_currency">Devise</label>
+          <select id="dash-currency"></select>
+        </div>
+      </div>
+      <div id="dash-cards" class="dash-cards"></div>
+      <div class="card">
+        <h3 data-i18n="dash_monthly">Revenu mensuel</h3>
+        <div id="dash-chart"></div>
+      </div>
+      <div class="card">
+        <h3 data-i18n="dash_topClients">Meilleurs clients</h3>
+        <div id="dash-clients"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="i18n.js"></script>
+  <script src="format.js"></script>
+  <script src="numberToWords.js"></script>
+  <script src="invoice.js"></script>
+  <script src="renderer.js"></script>
+</body>
+</html>

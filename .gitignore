@@ -1,0 +1,13 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# OS / editor cruft
+Thumbs.db
+.DS_Store
+*.log
+
+# local runtime data (the SQLite DB lives in the OS userData dir, not here)
+*.sqlite
